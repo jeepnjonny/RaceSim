@@ -1712,6 +1712,11 @@ function connectMQTT() {
 
 function doConnect(host, port, useTls, user, pass, status) {
   try {
+    // A page served over HTTPS cannot open an insecure ws:// socket — force WSS.
+    if (location.protocol === 'https:' && !useTls) {
+      useTls = true;
+      addLog('warn','Page is HTTPS — forcing TLS (WSS) for MQTT');
+    }
     const clientId = 'meshsim_' + Math.random().toString(36).substr(2,8);
     mqttClient = new Paho.Client(host, parseInt(port), clientId);
     mqttClient.onConnectionLost = () => {
